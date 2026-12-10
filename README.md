@@ -83,10 +83,3 @@ A multi-tenant, citation-grounded Retrieval-Augmented Generation (RAG) web appli
 3. **Chunk-boundary context loss** on very long multi-page clauses; mitigated by overlap and table-header repetition, but not eliminated.
 
 ---
-
-## AI Setup & One Place the AI Was Wrong
-
-* **AI Rules & Setup:** See [CLAUDE.md](file:///f:/Santhosh/Projects/Viral_lens/CLAUDE.md) for the invariant checklist and workflow rules used throughout development.
-* **One Place the AI Was Wrong (and How We Caught It):**
-  1. **Workspace `.env` path in monorepo scripts:** The AI initially used `import "dotenv/config"` in `apps/api/src/config/env.ts`. Because `npm run migrate --workspace=@virallens/api` sets `cwd` to `apps/api`, `dotenv/config` ignored the root `.env` and silently fell back to `localhost:5432`. **Caught** when `npm run migrate` failed with `ECONNREFUSED 127.0.0.1:5432` despite `.env` existing at the repo root; **fixed** by explicitly resolving `../../../../.env` relative to `env.ts`.
-  2. **Express 5 `Request<{ id: string }>` typing:** The AI cast `req as AuthenticatedRequest` on `GET /documents/:id`, which failed `tsc` under `@types/express` v5 because `Request<{ id: string }>` doesn't overlap with `ParamsDictionary`. **Caught** by `npm run build` and **fixed** via `Express.Request` module augmentation + `getAuthUser(req)`.
