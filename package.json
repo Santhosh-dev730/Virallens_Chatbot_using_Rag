@@ -1,0 +1,26 @@
+{
+  "name": "virallens-rag",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ViralLens Take-Home: Multi-tenant Chat With Your Documents (RAG)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev --workspace=@virallens/api\" \"npm run dev --workspace=@virallens/web\"",
+    "build": "npm run build --workspace=@virallens/shared && npm run build --workspace=@virallens/api && npm run build --workspace=@virallens/web",
+    "typecheck": "npm run typecheck --workspace=@virallens/shared && npm run typecheck --workspace=@virallens/api && npm run typecheck --workspace=@virallens/web",
+    "migrate": "npm run migrate --workspace=@virallens/api",
+    "test": "npm run test --workspace=@virallens/api",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
