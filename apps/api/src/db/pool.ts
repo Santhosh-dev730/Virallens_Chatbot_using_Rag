@@ -15,7 +15,8 @@ export async function checkDbHealth(): Promise<boolean> {
   try {
     await pool.query("SELECT 1");
     return true;
-  } catch {
+  } catch (err) {
+    console.error("[db/health]", err);
     return false;
   }
 }
