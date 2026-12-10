@@ -17,7 +17,8 @@ if (existsSync(apiEnvPath)) {
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  API_PORT: z.coerce.number().int().positive().default(4000),
+  PORT: z.coerce.number().int().positive().optional(),
+  API_PORT: z.coerce.number().int().positive().optional(),
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
   DATABASE_URL: z
     .string()
@@ -34,4 +35,8 @@ const envSchema = z.object({
   EMBEDDING_MODEL: z.string().default("text-embedding-3-small"),
 });
 
-export const env = envSchema.parse(process.env);
+const parsedEnv = envSchema.parse(process.env);
+export const env = {
+  ...parsedEnv,
+  API_PORT: parsedEnv.PORT ?? parsedEnv.API_PORT ?? 4000,
+};
