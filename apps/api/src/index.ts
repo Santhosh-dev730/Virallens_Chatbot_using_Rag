@@ -10,10 +10,14 @@ import { documentsRouter } from "./routes/documents.js";
 
 const app = express();
 
+const allowedOrigins = env.CORS_ORIGIN.split(",")
+  .map((o) => o.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
 app.use(helmet());
 app.use(
   cors({
-    origin: env.CORS_ORIGIN,
+    origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
     credentials: true,
   }),
 );

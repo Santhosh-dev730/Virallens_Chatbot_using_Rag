@@ -9,7 +9,11 @@ import type {
   UserDTO,
 } from "@virallens/shared";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000"
+)
+  .trim()
+  .replace(/\/+$/, "");
 const TOKEN_KEY = "virallens_token";
 
 export function getStoredToken(): string | null {
@@ -38,10 +42,16 @@ async function apiFetch<T>(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const res = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Network error";
+    throw new Error(`${msg} (API: ${API_URL})`);
+  }
 
   const data = (await res.json().catch(() => ({}))) as { error?: string };
   if (!res.ok) {
